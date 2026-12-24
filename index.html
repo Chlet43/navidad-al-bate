@@ -23,6 +23,7 @@ form button,#enter,.song{width:100%;min-height:52px;margin-top:10px;border:0;bor
 summary{display:flex;align-items:center;min-height:44px;color:var(--soft);font-size:16px;font-weight:400;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .prize{padding:18px 20px;border-radius:14px;background:var(--ink);color:#1b2b25;font-weight:700}
 #mute{position:fixed;z-index:2;top:12px;right:12px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#0d2922;color:var(--ink);font-size:15px}
+.cold{font:700 34px/1.1 Grandstander,"Trebuchet MS",sans-serif;text-align:center;background:#d8f0fb;color:#0d3a52}
 .song{display:grid;place-items:center;padding:0 16px;font-weight:700;text-align:center;text-decoration:none;margin-top:0}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 
@@ -129,7 +130,7 @@ summary{display:flex;align-items:center;min-height:44px;color:var(--soft);font-s
     <p>El segundo regalo tampoco llegó a la base. El bateador no dará declaraciones, pero trajo una canción.</p>
     <p>Esta no la escribí yo, pero es para la más hermosa.</p>
     <a class="song" href="https://youtu.be/kodFtsBHOFg" target="_blank" rel="noopener">Escuchar la canción</a>
-    <form data-words="bella" data-next="homerun">
+    <form data-words="bella" data-next="zapatos">
       <label for="w2">Para la próxima pista, escribe una palabra que has escuchado pocas veces. Muchas menos de las que mereces.</label>
       <input id="w2" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button>Último lanzamiento</button>
@@ -138,19 +139,28 @@ summary{display:flex;align-items:center;min-height:44px;color:var(--soft);font-s
     <details><summary>Necesito ayuda</summary><p>La canción se llama igual que la clave. Y la clave se parece harto a ti.</p></details>
   </section>
 
+  <section id="zapatos" hidden>
+    <h1 tabindex="-1">Bella</h1>
+    <p>Esa era. Prometo que la vas a escuchar más seguido.</p>
+    <p class="prize">La próxima pista está donde descansan los zapatos. Busca algo dulce, que no debería estar ahí.</p>
+    <p>Trae un QR pegado. Escanéalo antes de comértelo.</p>
+  </section>
+
+  <!-- QR 3 (sticker del chocolate): se abre con ?p=3. Lleva al regalo final, sin más QR -->
   <section id="homerun" hidden>
     <h1 tabindex="-1">¡Home run!</h1>
-    <p>Bella. Prometo que la vas a escuchar más seguido.</p>
     <p>Con dos strikes seguí bateando, porque la temporada buena es la que viene. Y si el marcador dice otra cosa, me da lo mismo: con este equipo juego en cualquier cancha.</p>
     <p>Anda practicando el “Sí, acepto”, que el próximo año te toca decirlo con el estadio lleno.</p>
-    <p class="prize">Este regalo lo querías, y sospecho que ya sabes cuál es. La pelota cayó donde están los zapatos. Anda a buscarlo.</p>
+    <p>Te queda el último regalo. Lo querías, y sospecho que ya sabes cuál es. Estás tan cerca que debería decirte “caliente, caliente”. Pero no:</p>
+    <p class="prize cold">Frío, frío.</p>
+    <details><summary>Necesito ayuda</summary><p>No es que vayas mal. Es literal: en pleno diciembre, hay un solo lugar de la casa donde siempre es invierno.</p></details>
   </section>
 </main>
 
 <script>
 {
   const $ = id => document.getElementById(id), song = $('song'), mute = $('mute');
-  const strikes = { strike2: 1, homerun: 2 };
+  const strikes = { strike2: 1, zapatos: 1, homerun: 2 };
   const nope = ['Foul. Esa no es.', 'Muy afuera. Prueba de nuevo.', 'Piénsalo bien, que el árbitro es estricto.'];
   let misses = 0;
   // Ignora mayúsculas, tildes, espacios y signos
@@ -174,7 +184,9 @@ summary{display:flex;align-items:center;min-height:44px;color:var(--soft);font-s
   // Al salir a escanear el otro QR o a YouTube, que no suenen dos canciones a la vez
   document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); });
   $('enter').addEventListener('click', () => { play(); show('strike1', true); });
-  show(new URLSearchParams(location.search).get('p') === '2' ? 'strike2' : 'cover');
+  const start = { 2: 'strike2', 3: 'homerun' }[new URLSearchParams(location.search).get('p')] || 'cover';
+  show(start);
+  if (start === 'homerun') { mute.hidden = false; mute.textContent = 'Poner música'; }
 }
 </script>
 </body>
